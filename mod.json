@@ -1,0 +1,24 @@
+{
+	"geode": "6.1.0",
+	"gd": {
+		"win": "2.209",
+		"android": "2.209",
+		"mac": "2.209",
+		"ios": "2.209"
+	},
+	"id": "yourname.artist-level-search",
+	"name": "Artist Level Search",
+	"version": "v1.1.1",
+	"developer": "YourName",
+	"description": "Nhập tên tác giả nhạc Newgrounds, mod gom tất cả level dùng nhạc của tác giả đó vào một danh sách.",
+	"settings": {
+		"pages-per-song": {
+			"type": "int",
+			"name": "Số trang level mỗi bài hát",
+			"description": "Mỗi trang có tối đa 10 level. Càng cao thì càng đầy đủ nhưng tải càng lâu.",
+			"default": 2,
+			"min": 1,
+			"max": 10
+		}
+	}
+}
