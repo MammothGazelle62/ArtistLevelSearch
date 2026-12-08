@@ -12,7 +12,7 @@
 namespace {
     // Một số field của GJGameLevel là int, một số là kiểu bọc (có .value()).
     template <class T>
-    int asInt(T const& v) {
+    int asInt(T&& v) {
         if constexpr (requires { v.value(); }) return static_cast<int>(v.value());
         else return static_cast<int>(v);
     }
