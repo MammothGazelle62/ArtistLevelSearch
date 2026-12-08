@@ -10,6 +10,13 @@
 #include <Geode/binding/LevelInfoLayer.hpp>
 
 namespace {
+    // Một số field của GJGameLevel là int, một số là kiểu bọc (có .value()).
+    template <class T>
+    int asInt(T const& v) {
+        if constexpr (requires { v.value(); }) return static_cast<int>(v.value());
+        else return static_cast<int>(v);
+    }
+
     // Tên tác giả -> subdomain Newgrounds (chữ thường, '_' và khoảng trắng -> '-')
     std::string toNgSlug(std::string const& name) {
         std::string out;
@@ -101,7 +108,9 @@ bool ArtistSearchPopup::init() {
     m_mainLayer->addChildAtPosition(m_status, Anchor::Top, ccp(0.f, -80.f));
 
     m_scroll = ScrollLayer::create(CCSize(360.f, 155.f));
-    m_mainLayer->addChildAtPosition(m_scroll, Anchor::Bottom, ccp(-180.f, 15.f), ccp(0.f, 0.f));
+    m_scroll->ignoreAnchorPointForPosition(false);
+    m_scroll->setAnchorPoint(ccp(0.5f, 0.f));
+    m_mainLayer->addChildAtPosition(m_scroll, Anchor::Bottom, ccp(0.f, 15.f));
 
     return true;
 }
@@ -186,7 +195,7 @@ void ArtistSearchPopup::requestCurrentPage() {
     }
 }
 
-void ArtistSearchPopup::setupPageInfo(std::string: info, char const*) {
+void ArtistSearchPopup::setupPageInfo(std::string info, char const*) {
     // info có dạng "tổng:vị_trí:số_lượng"
     auto s = std::string(info);
     m_total = std::atoi(s.c_str());
@@ -206,7 +215,7 @@ void ArtistSearchPopup::loadLevelsFailed(char const*, int) {
 void ArtistSearchPopup::handleLevels(CCArray* levels) {
     if (levels) {
         for (auto level : CCArrayExt<GJGameLevel*>(levels)) {
-            int id = static_cast<int>(level->m_levelID);
+            int id = asInt(level->m_levelID);
             if (id > 0 && m_seenLevels.insert(id).second) {
                 m_levels.push_back(level);
             }
@@ -243,7 +252,7 @@ void ArtistSearchPopup::finish() {
     }
 
     std::stable_sort(m_levels.begin(), m_levels.end(), [](auto const& a, auto const& b) {
-        return a->m_likes > b->m_likes;
+        return asInt(a->m_likes) > asInt(b->m_likes);
     });
 
     this->setStatus(fmt::format(
@@ -277,8 +286,8 @@ void ArtistSearchPopup::showLevels() {
 
         auto info = CCLabelBMFont::create(
             fmt::format("by {}  |  {} likes  |  {} downloads  |  song {}",
-                std::string(level->m_creatorName), level->m_likes,
-                level->m_downloads, static_cast<int>(level->m_songID)).c_str(),
+                std::string(level->m_creatorName), asInt(level->m_likes),
+                asInt(level->m_downloads), asInt(level->m_songID)).c_str(),
             "chatFont.fnt"
         );
         info->limitLabelWidth(250.f, 0.6f, 0.2f);
