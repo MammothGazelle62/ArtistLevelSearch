@@ -44,7 +44,7 @@ namespace {
         std::set<int> seen;
 
         std::regex withTitle(
-            R"(audio/listen/(\d+)"[^>]*?title="([^"]*)")",
+            R"re(audio/listen/(\d+)"[^>]*?title="([^"]*)")re",
             std::regex::icase
         );
         for (std::sregex_iterator it(html.begin(), html.end(), withTitle), end; it != end; ++it) {
@@ -128,7 +128,6 @@ void ArtistSearchPopup::onSearch(CCObject*) {
     auto url = fmt::format("https://{}.newgrounds.com/audio", slug);
     auto req = web::WebRequest();
     req.userAgent("Geode ArtistLevelSearch");
-    req.timeout(std::chrono::seconds(20));
 
     m_listener.spawn(req.get(url), [this](web::WebResponse res) {
         if (!res.ok()) {
@@ -187,7 +186,7 @@ void ArtistSearchPopup::requestCurrentPage() {
     }
 }
 
-void ArtistSearchPopup::setupPageInfo(gd::string info, char const*) {
+void ArtistSearchPopup::setupPageInfo(std::string: info, char const*) {
     // info có dạng "tổng:vị_trí:số_lượng"
     auto s = std::string(info);
     m_total = std::atoi(s.c_str());
