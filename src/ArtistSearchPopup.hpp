@@ -5,6 +5,9 @@
 #include <Geode/ui/ScrollLayer.hpp>
 #include <Geode/utils/web.hpp>
 
+#include <set>
+#include <vector>
+
 using namespace geode::prelude;
 
 struct SongEntry {
@@ -47,7 +50,7 @@ protected:
     // LevelManagerDelegate
     void loadLevelsFinished(CCArray* levels, char const* key, int type) override;
     void loadLevelsFailed(char const* key, int type) override;
-    void setupPageInfo(gd::string info, char const* key) override;
+    void setupPageInfo(std::string info, char const* key) override;
 
     void handleLevels(CCArray* levels);
 
